@@ -75,7 +75,7 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
   <div class="wrap">
     <p class="kicker">Public documentation · Epic on FHIR application</p>
     <h1>EasyReferral matches cardiology patients to active clinical trials</h1>
-    <p class="lede">EasyReferral reads clinical data for patients checked in to the cardiology department, compares it with the eligibility criteria of clinical trials currently active at the participating hospital, and alerts the trial's principal investigator or research investigator when a patient may be a candidate.</p>
+    <p class="lede">EasyReferral reads clinical data for patients checked in to the cardiology department, compares it with the eligibility criteria of clinical trials currently active at the participating hospital, and alerts the trial's research coordinator or study contact when a patient may be a candidate.</p>
     <ul class="meta">
       <li><b>App type:</b> Backend system (no end-user login)</li>
       <li><b>FHIR version:</b> R4</li>
@@ -90,7 +90,7 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
       <div class="step"><span class="n">1</span><h3>Patient checks in</h3><p>A patient is checked in to a cardiology department encounter or appointment.</p></div>
       <div class="step"><span class="n">2</span><h3>Clinical data is read</h3><p>EasyReferral reads the patient's available FHIR data: diagnoses, labs, vitals, medications and procedures.</p></div>
       <div class="step match"><span class="n">3</span><h3>Trials are matched</h3><p>The data is compared against the inclusion and exclusion criteria of each active trial.</p></div>
-      <div class="step"><span class="n">4</span><h3>Investigator is notified</h3><p>The trial's principal or research investigator receives a potential-candidate alert to review.</p></div>
+      <div class="step"><span class="n">4</span><h3>Study team is notified</h3><p>The trial's research coordinator or study contact receives a potential-candidate alert to review with the investigator.</p></div>
     </div>
   </div>
 </header>
@@ -100,7 +100,7 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
     <a href="#overview">Overview</a>
     <a href="#integration">Epic integration</a>
     <a href="#data">Data accessed</a>
-    <a href="#notifications">Investigator alerts</a>
+    <a href="#notifications">Study team alerts</a>
     <a href="#privacy">Privacy and security</a>
     <a href="#stop-access">Stopping data access</a>
     <a href="#support">Support</a>
@@ -110,11 +110,11 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
 <main>
 <section class="band" id="overview"><div class="wrap">
   <h2>Overview</h2>
-  <p>Finding eligible participants is one of the slowest parts of running a clinical trial. EasyReferral helps research teams by screening patients who are already being seen in cardiology and flagging those who appear to meet a trial's criteria, so investigators can review them sooner.</p>
+  <p>Finding eligible participants is one of the slowest parts of running a clinical trial. EasyReferral helps research teams by screening patients who are already being seen in cardiology and flagging those who appear to meet a trial's criteria, so study teams can review them sooner.</p>
   <ul>
     <li><b>Who uses it:</b> clinical research teams — principal investigators, research investigators and study coordinators.</li>
     <li><b>Who it screens:</b> patients checked in to the cardiology department at the participating hospital.</li>
-    <li><b>What it does not do:</b> EasyReferral does not enroll patients, contact patients, write to the medical record or make clinical decisions. A potential match is a prompt for an investigator's review, not a determination of eligibility.</li>
+    <li><b>What it does not do:</b> EasyReferral does not enroll patients, contact patients, write to the medical record or make clinical decisions. A potential match is a prompt for the study team's review, not a determination of eligibility.</li>
   </ul>
 </div></section>
 
@@ -152,21 +152,21 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
 </div></section>
 
 <section class="band" id="notifications"><div class="wrap">
-  <h2>Investigator alerts share the minimum needed to review a match</h2>
-  <p>When a patient appears to meet a trial's criteria, EasyReferral notifies the principal investigator or research investigator listed for that trial. Each alert contains:</p>
+  <h2>Study team alerts share the minimum needed to review a match</h2>
+  <p>EasyReferral rates each potential match as <b>likely</b> (key criteria met, none clearly failed) or <b>possible</b> (some criteria could not be confirmed from the available data, none clearly failed), and sends both to the trial's research coordinator or study contact, who reviews them with the principal investigator. Patients who clearly fail a criterion are not flagged. Each alert contains:</p>
   <ul>
     <li>the trial it relates to;</li>
-    <li>the criteria the patient appears to meet, and any that could not be evaluated from the available data;</li>
-    <li>the information the investigator needs to locate the patient in the medical record for review.</li>
+    <li>the rating (likely or possible), the criteria the patient appears to meet, and any that could not be evaluated from the available data;</li>
+    <li>the information the study team needs to locate the patient in the medical record for review.</li>
   </ul>
-  <p>Alerts go only to investigators of active trials at the participating hospital. Any contact with the patient about a study happens through the research team's own approved recruitment process, outside EasyReferral.</p>
+  <p>Alerts go only to the study teams of active trials at the participating hospital. Any contact with the patient about a study happens through the research team's own approved recruitment process, outside EasyReferral.</p>
 </div></section>
 
 <section class="band" id="privacy"><div class="wrap">
   <h2>Privacy and security</h2>
   <ul>
-    <li><b>Purpose limitation:</b> patient data is used only to screen for clinical trial eligibility and is never sold, used for advertising or shared with parties other than the relevant trial investigators.</li>
-    <li><b>Minimum necessary:</b> only the resources listed above are requested, and alerts contain only what an investigator needs to review a match.</li>
+    <li><b>Purpose limitation:</b> patient data is used only to screen for clinical trial eligibility and is never sold, used for advertising or shared with parties other than the relevant trial study teams.</li>
+    <li><b>Minimum necessary:</b> only the resources listed above are requested, and alerts contain only what the study team needs to review a match.</li>
     <li><b>Encryption:</b> all connections to Epic and all alerts use encrypted transport (TLS).</li>
     <li><b>Retention:</b> clinical data is processed for matching and not kept longer than needed to generate and deliver an alert. Records of alerts sent are retained only as required for audit purposes.</li>
     <li><b>Research oversight:</b> use with real patient data is intended to take place only with the participating organization's approval, including any required institutional review board (IRB) or privacy board review, and in line with HIPAA.</li>
@@ -180,7 +180,7 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
   <ul>
     <li><b>Healthcare organizations</b> can stop all data access at any time by deactivating EasyReferral's client ID in their Epic environment. Once deactivated, the app can no longer read any data.</li>
     <li><b>Patients</b> who do not want their records screened for research, or want data about them removed, can tell the participating hospital's research office or contact EasyReferral support below. We will exclude the patient from screening and delete any data we hold about them that we are not required to keep.</li>
-    <li><b>Investigators</b> can ask to stop receiving alerts for a trial by contacting support.</li>
+    <li><b>Study teams</b> can ask to stop receiving alerts for a trial by contacting support.</li>
   </ul>
 </div></section>
 
@@ -194,7 +194,7 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
     </div>
     <div class="card">
       <h3>What to include</h3>
-      <p>Your organization, your role, and whether your question is about data access, an investigator alert or a data removal request. Please don't send patient health information by email.</p>
+      <p>Your organization, your role, and whether your question is about data access, a study team alert or a data removal request. Please don't send patient health information by email.</p>
     </div>
   </div>
 </div></section>
@@ -202,7 +202,7 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
 
 <footer class="band"><div class="wrap">
   <p>EasyReferral is an independent application. It is not developed by or endorsed by Epic Systems Corporation. Epic and Epic on FHIR are trademarks of Epic Systems Corporation.</p>
-  <p>Last updated November 28, 2026.</p>
+  <p>Last updated December 4, 2026.</p>
 </div></footer>
 
 <script>
