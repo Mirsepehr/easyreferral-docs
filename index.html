@@ -89,7 +89,7 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
       </svg>
       <div class="step"><span class="n">1</span><h3>Patient checks in</h3><p>A patient is checked in to a cardiology department encounter or appointment.</p></div>
       <div class="step"><span class="n">2</span><h3>Clinical data is read</h3><p>EasyReferral reads the patient's available FHIR data: diagnoses, labs, vitals, medications and procedures.</p></div>
-      <div class="step match"><span class="n">3</span><h3>Trials are matched</h3><p>The data is compared against the inclusion and exclusion criteria of each active trial.</p></div>
+      <div class="step match"><span class="n">3</span><h3>Trials are scored</h3><p>Each trial's inclusion and exclusion criteria are checked and the match gets a 0–100% criteria score.</p></div>
       <div class="step"><span class="n">4</span><h3>Study team is notified</h3><p>The trial's research coordinator or study contact receives a potential-candidate alert to review with the investigator.</p></div>
     </div>
   </div>
@@ -100,6 +100,7 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
     <a href="#overview">Overview</a>
     <a href="#integration">Epic integration</a>
     <a href="#data">Data accessed</a>
+    <a href="#scoring">How matches are scored</a>
     <a href="#notifications">Study team alerts</a>
     <a href="#privacy">Privacy and security</a>
     <a href="#stop-access">Stopping data access</a>
@@ -151,12 +152,41 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
   </table>
 </div></section>
 
+<section class="band" id="scoring"><div class="wrap">
+  <h2>Every match gets a criteria score, and only scores of 50% or more are sent</h2>
+  <p>Screening happens in two steps.</p>
+  <ul>
+    <li><b>Step 1, rules:</b> the patient's age and sex must fit the trial, and the patient must have a current diagnosis, lab result or imaging finding related to one of the conditions the trial lists. Patients with nothing relevant are not screened further.</li>
+    <li><b>Step 2, criteria review:</b> an AI model reads the trial's full inclusion and exclusion criteria and checks each one against the patient's record, marking it <b>pass</b> (inclusion shown, or exclusion absent), <b>fail</b>, <b>history only</b> or <b>unknown</b>, and noting the evidence. It also marks the trial's <b>key</b> criteria, such as its core condition.</li>
+  </ul>
+  <p>Evidence is weighted by type:</p>
+  <table class="stack">
+    <thead><tr><th>Evidence tier</th><th>What counts</th></tr></thead>
+    <tbody>
+      <tr><td>Tier 1 (primary)</td><td>Current diagnoses, lab results, imaging and diagnostic reports</td></tr>
+      <tr><td>Tier 2 (secondary)</td><td>Risk factors, history of past conditions, screening entries, family history, past procedures. A risk estimate is never treated as proof of disease.</td></tr>
+    </tbody>
+  </table>
+  <p>Each criterion then counts toward the score:</p>
+  <table class="stack">
+    <thead><tr><th>Criterion result</th><th>Counts as</th></tr></thead>
+    <tbody>
+      <tr><td>Pass (tier 1 evidence)</td><td>100%</td></tr>
+      <tr><td>History only (tier 2 evidence)</td><td>70%</td></tr>
+      <tr><td>Unknown (not in the record)</td><td>40%</td></tr>
+      <tr><td>Fail</td><td>0%, and any failed criterion caps the whole score at 20%</td></tr>
+    </tbody>
+  </table>
+  <p>Key criteria count three times as much as others. If none of the key criteria passes, the score is capped at 45%, because the trial's core condition is not shown. <b>Only matches scoring 50% or more are sent to the study team.</b></p>
+  <p class="note">The score measures how much of the trial's criteria the record supports. It is a pre-screening aid, not a probability of enrollment or an eligibility decision. Patients with incomplete records score lower and may still be eligible after chart review.</p>
+</div></section>
+
 <section class="band" id="notifications"><div class="wrap">
   <h2>Study team alerts share the minimum needed to review a match</h2>
-  <p>EasyReferral rates each potential match as <b>likely</b> (key criteria met, none clearly failed) or <b>possible</b> (some criteria could not be confirmed from the available data, none clearly failed), and sends both to the trial's research coordinator or study contact, who reviews them with the principal investigator. Patients who clearly fail a criterion are not flagged. Each alert contains:</p>
+  <p>Matches scoring 50% or more are sent to the trial's research coordinator or study contact, who reviews them with the principal investigator. Patients who clearly fail a criterion, or whose record does not show the trial's core condition, are not flagged. Each alert contains:</p>
   <ul>
     <li>the trial it relates to;</li>
-    <li>the rating (likely or possible), the criteria the patient appears to meet, and any that could not be evaluated from the available data;</li>
+    <li>the criteria score, and each criterion marked pass, history only or unknown, with the evidence from the record;</li>
     <li>the information the study team needs to locate the patient in the medical record for review.</li>
   </ul>
   <p>Alerts go only to the study teams of active trials at the participating hospital. Any contact with the patient about a study happens through the research team's own approved recruitment process, outside EasyReferral.</p>
@@ -167,10 +197,11 @@ table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-
   <ul>
     <li><b>Purpose limitation:</b> patient data is used only to screen for clinical trial eligibility and is never sold, used for advertising or shared with parties other than the relevant trial study teams.</li>
     <li><b>Minimum necessary:</b> only the resources listed above are requested, and alerts contain only what the study team needs to review a match.</li>
+    <li><b>AI-assisted review:</b> for the criteria review, the trial's eligibility criteria and a summary of the patient's relevant clinical data (age, sex, diagnoses, results, medications, allergies) are sent to an AI model over an encrypted connection. The patient's name, medical record number, exact date of birth and Epic ID are never included. With real patient data, the AI service will only be used under a HIPAA business associate agreement approved by the participating organization.</li>
     <li><b>Encryption:</b> all connections to Epic and all alerts use encrypted transport (TLS).</li>
     <li><b>Retention:</b> clinical data is processed for matching and not kept longer than needed to generate and deliver an alert. Records of alerts sent are retained only as required for audit purposes.</li>
     <li><b>Research oversight:</b> use with real patient data is intended to take place only with the participating organization's approval, including any required institutional review board (IRB) or privacy board review, and in line with HIPAA.</li>
-    <li><b>Testing phase:</b> during development, EasyReferral uses only Epic's synthetic sandbox data. No real patient data is processed.</li>
+    <li><b>Testing phase:</b> during development, EasyReferral uses only synthetic data: Epic's sandbox test patients and computer-generated (Synthea) patients. No real patient data is processed.</li>
   </ul>
 </div></section>
 
